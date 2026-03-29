@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — GHOSTWEAR</title>
+<link rel="stylesheet" href="../css/base.css">
+<style>
+body { cursor: default; }
+.cursor, .cursor-ring { display: none; }
+
+.admin-layout {
+  display: grid; grid-template-columns: 240px 1fr;
+  min-height: 100vh;
+}
+
+/* SIDEBAR */
+.admin-sidebar {
+  background: var(--shadow);
+  border-right: 0.5px solid var(--border);
+  padding: 0; position: sticky; top: 0;
+  height: 100vh; overflow-y: auto;
+  display: flex; flex-direction: column;
+}
+.admin-brand {
+  padding: 2rem 1.75rem;
+  border-bottom: 0.5px solid var(--border);
+}
+.admin-brand-name {
+  font-family: 'Syncopate', sans-serif;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.15em; color: var(--fog);
+}
+.admin-brand-sub {
+  font-size: 9px; letter-spacing: 0.2em; color: var(--mute);
+  text-transform: uppercase; margin-top: 0.25rem;
+}
+.admin-nav { padding: 1rem 0; flex: 1; }
+.admin-nav-section {
+  padding: 0.75rem 1.75rem 0.25rem;
+  font-size: 8px; letter-spacing: 0.3em; color: var(--mute);
+  text-transform: uppercase;
+}
+.admin-nav-item {
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 0.8rem 1.75rem;
+  font-size: 12px; letter-spacing: 0.05em; color: var(--mute2);
+  cursor: pointer; transition: all 0.2s;
+  border-left: 2px solid transparent;
+}
+.admin-nav-item:hover { color: var(--fog); background: rgba(242,240,236,0.03); }
+.admin-nav-item.active {
+  color: var(--fog); background: rgba(242,240,236,0.05);
+  border-left-color: var(--fog);
+}
+.admin-nav-icon { font-size: 14px; width: 18px; text-align: center; }
+.admin-sidebar-footer {
+  padding: 1.5rem 1.75rem;
+  border-top: 0.5px solid var(--border);
+  font-size: 11px; color: var(--mute);
+}
+
+/* MAIN */
+.admin-main { padding: 3rem; overflow-y: auto; }
+.admin-page { display: none; }
+.admin-page.active { display: block; }
+
+.admin-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 2.5rem;
+}
+.admin-title {
+  font-family: 'Syncopate', sans-serif;
+  font-size: 18px; font-weight: 700; letter-spacing: 0.1em; color: var(--fog);
+}
+.admin-subtitle { font-size: 12px; color: var(--mute); margin-top: 0.25rem; }
+
+/* STATS */
+.stats-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
+  margin-bottom: 3rem;
+}
+.stat-card {
+  background: var(--shadow); padding: 1.75rem;
+  border: 0.5px solid var(--border); transition: border-color 0.3s;
+}
+.stat-card:hover { border-color: var(--border-hover); }
+.stat-label {
+  font-size: 9px; letter-spacing: 0.3em; color: var(--mute);
+  text-transform: uppercase; margin-bottom: 0.75rem;
+}
+.stat-value {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 32px; font-weight: 300; color: var(--fog);
+}
+.stat-change {
+  font-size: 10px; color: #8ae0a0; margin-top: 0.5rem;
+  letter-spacing: 0.05em;
+}
+
+/* TABLE */
+.admin-table-wrap { overflow-x: auto; }
+.admin-table { width: 100%; border-collapse: collapse; }
+.admin-table th {
+  font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase;
+  color: var(--mute); font-weight: 300; padding: 0 1rem 1rem 0;
+  text-align: left; border-bottom: 0.5px solid var(--border);
+}
+.admin-table td {
+  padding: 1.25rem 1rem 1.25rem 0;
+  border-bottom: 0.5px solid var(--border);
+  font-size: 12px; color: var(--ghost); vertical-align: middle;
+}
+.admin-table tr:hover td { background: rgba(242,240,236,0.02); }
+.table-name { color: var(--fog); letter-spacing: 0.05em; }
+.status-pill {
+  display: inline-block; padding: 0.25rem 0.75rem;
+  font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase;
+  border: 0.5px solid;
+}
+.status-processing { color: #f0c080; border-color: rgba(240,192,128,0.3); background: rgba(240,192,128,0.08); }
+.status-shipped { color: #80c0f0; border-color: rgba(128,192,240,0.3); background: rgba(128,192,240,0.08); }
+.status-delivered { color: #8ae0a0; border-color: rgba(138,224,160,0.3); background: rgba(138,224,160,0.08); }
+.action-btn {
+  font-size: 9px; letter-spacing: 0.15em; color: var(--mute2);
+  background: none; border: 0.5px solid var(--border);
+  padding: 0.35rem 0.75rem; cursor: pointer; transition: all 0.3s;
+}
+.action-btn:hover { color: var(--fog); border-color: var(--border-hover); }
+
+/* PRODUCT FORM */
+.admin-panel {
+  background: var(--shadow); padding: 2.5rem;
+  border: 0.5px solid var(--border); margin-bottom: 2rem;
+}
+.admin-panel-title {
+  font-size: 11px; letter-spacing: 0.25em; color: var(--fog);
+  text-transform: uppercase; margin-bottom: 2rem;
+  padding-bottom: 1rem; border-bottom: 0.5px solid var(--border);
+}
+.upload-zone {
+  border: 0.5px dashed var(--border-hover);
+  padding: 3rem; text-align: center;
+  margin-bottom: 1.5rem; cursor: pointer;
+  transition: border-color 0.3s;
+}
+.upload-zone:hover { border-color: rgba(242,240,236,0.3); }
+.upload-icon { font-size: 24px; margin-bottom: 1rem; opacity: 0.3; }
+.upload-text { font-size: 12px; color: var(--mute2); }
+.upload-sub { font-size: 10px; color: var(--mute); margin-top: 0.5rem; }
+.checkbox-group { display: flex; gap: 1rem; flex-wrap: wrap; }
+.checkbox-item { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+.checkbox-item input { width: auto; cursor: pointer; }
+.checkbox-item label { font-size: 12px; color: var(--ghost); cursor: pointer; letter-spacing: 0.05em; }
+
+/* QUICK ACTIONS */
+.quick-actions {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;
+  margin-bottom: 3rem;
+}
+.quick-action {
+  background: var(--shadow); padding: 1.5rem;
+  border: 0.5px solid var(--border); cursor: pointer;
+  transition: all 0.3s; text-align: center;
+}
+.quick-action:hover { border-color: var(--border-hover); background: var(--ash); }
+.qa-icon { font-size: 20px; margin-bottom: 0.75rem; opacity: 0.5; }
+.qa-label { font-size: 10px; letter-spacing: 0.2em; color: var(--ghost); text-transform: uppercase; }
+
+@media (max-width: 768px) {
+  .admin-layout { grid-template-columns: 1fr; }
+  .admin-sidebar { height: auto; position: relative; }
+  .admin-main { padding: 1.5rem; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .quick-actions { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="admin-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar">
+    <div class="admin-brand">
+      <div class="admin-brand-name">GHOSTWEAR</div>
+      <div class="admin-brand-sub">Admin Dashboard</div>
+    </div>
+    <nav class="admin-nav">
+      <div class="admin-nav-section">Overview</div>
+      <div class="admin-nav-item active" onclick="showPage('dashboard', this)">
+        <span class="admin-nav-icon">◈</span> Dashboard
+      </div>
+      <div class="admin-nav-section">Store</div>
+      <div class="admin-nav-item" onclick="showPage('products', this)">
+        <span class="admin-nav-icon">◻</span> Products
+      </div>
+      <div class="admin-nav-item" onclick="showPage('orders', this)">
+        <span class="admin-nav-icon">◇</span> Orders
+      </div>
+      <div class="admin-nav-item" onclick="showPage('inventory', this)">
+        <span class="admin-nav-icon">≡</span> Inventory
+      </div>
+      <div class="admin-nav-section">Community</div>
+      <div class="admin-nav-item" onclick="showPage('customers', this)">
+        <span class="admin-nav-icon">○</span> Customers
+      </div>
+      <div class="admin-nav-section">Upload</div>
+      <div class="admin-nav-item" onclick="showPage('upload', this)">
+        <span class="admin-nav-icon">↑</span> New Product
+      </div>
+      <div class="admin-nav-item" onclick="showPage('settings', this)">
+        <span class="admin-nav-icon">◎</span> Settings
+      </div>
+    </nav>
+    <div class="admin-sidebar-footer">
+      Logged in as ghostmode<br>
+      <a href="account.html" style="color:var(--mute2);text-decoration:none;font-size:10px">← Back to Store</a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="admin-main">
+
+    <!-- DASHBOARD -->
+    <div class="admin-page active" id="page-dashboard">
+      <div class="admin-header">
+        <div>
+          <h1 class="admin-title">DASHBOARD</h1>
+          <p class="admin-subtitle">Ghost Mode — Overview</p>
+        </div>
+        <button class="btn btn-outline" onclick="showPage('upload', document.querySelector('.admin-nav-item:nth-child(8)'))">+ New Product</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <p class="stat-label">Total Revenue</p>
+          <p class="stat-value">₦285,000</p>
+          <p class="stat-change">↑ 12% this month</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Orders</p>
+          <p class="stat-value">19</p>
+          <p class="stat-change">↑ 3 this week</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Customers</p>
+          <p class="stat-value">14</p>
+          <p class="stat-change">↑ 2 new</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Products</p>
+          <p class="stat-value">24</p>
+          <p class="stat-change">Across 3 collections</p>
+        </div>
+      </div>
+      <div class="quick-actions">
+        <div class="quick-action" onclick="showPage('upload', null)">
+          <div class="qa-icon">↑</div>
+          <div class="qa-label">Upload Product</div>
+        </div>
+        <div class="quick-action" onclick="showPage('orders', null)">
+          <div class="qa-icon">◇</div>
+          <div class="qa-label">View Orders</div>
+        </div>
+        <div class="quick-action" onclick="showPage('inventory', null)">
+          <div class="qa-icon">≡</div>
+          <div class="qa-label">Update Inventory</div>
+        </div>
+      </div>
+      <div class="admin-panel">
+        <p class="admin-panel-title">Recent Orders</p>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Order</th><th>Customer</th><th>Product</th><th>Amount</th><th>Status</th><th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>#GW-0019</td><td class="table-name">Tolu A.</td><td>Quiet Is Not Weak. × 1</td><td>₦15,000</td><td><span class="status-pill status-processing">Processing</span></td><td><button class="action-btn">Update</button></td></tr>
+              <tr><td>#GW-0018</td><td class="table-name">Emeka O.</td><td>I Was Always Here. × 2</td><td>₦30,000</td><td><span class="status-pill status-shipped">Shipped</span></td><td><button class="action-btn">Track</button></td></tr>
+              <tr><td>#GW-0017</td><td class="table-name">Amara K.</td><td>Monday — Introvert × 1</td><td>₦18,000</td><td><span class="status-pill status-delivered">Delivered</span></td><td><button class="action-btn">View</button></td></tr>
+              <tr><td>#GW-0016</td><td class="table-name">Dare F.</td><td>Still Waters. × 1</td><td>₦15,000</td><td><span class="status-pill status-delivered">Delivered</span></td><td><button class="action-btn">View</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div class="admin-page" id="page-products">
+      <div class="admin-header">
+        <div><h1 class="admin-title">PRODUCTS</h1><p class="admin-subtitle">All collections</p></div>
+        <button class="btn btn-outline" onclick="showPage('upload', null)">+ Add Product</button>
+      </div>
+      <div class="admin-panel">
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Product</th><th>Collection</th><th>Price</th><th>Stock</th><th>Colourways</th><th>Actions</th></tr></thead>
+            <tbody id="productsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORDERS -->
+    <div class="admin-page" id="page-orders">
+      <div class="admin-header">
+        <div><h1 class="admin-title">ORDERS</h1><p class="admin-subtitle">All customer orders</p></div>
+      </div>
+      <div class="admin-panel">
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td>#GW-0019</td><td class="table-name">Tolu A.</td><td>Quiet Is Not Weak. ×1</td><td>₦15,000</td><td>Today</td><td><span class="status-pill status-processing">Processing</span></td><td><button class="action-btn" onclick="updateStatus(this)">Mark Shipped</button></td></tr>
+              <tr><td>#GW-0018</td><td class="table-name">Emeka O.</td><td>I Was Always Here. ×2</td><td>₦30,000</td><td>Yesterday</td><td><span class="status-pill status-shipped">Shipped</span></td><td><button class="action-btn" onclick="updateStatus(this)">Mark Delivered</button></td></tr>
+              <tr><td>#GW-0017</td><td class="table-name">Amara K.</td><td>Monday Introvert ×1</td><td>₦18,000</td><td>3 days ago</td><td><span class="status-pill status-delivered">Delivered</span></td><td><button class="action-btn">View</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- INVENTORY -->
+    <div class="admin-page" id="page-inventory">
+      <div class="admin-header">
+        <div><h1 class="admin-title">INVENTORY</h1><p class="admin-subtitle">Stock levels per product</p></div>
+      </div>
+      <div class="admin-panel">
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Product</th><th>XS</th><th>S</th><th>M</th><th>L</th><th>XL</th><th>2XL</th><th>Total</th></tr></thead>
+            <tbody id="inventoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CUSTOMERS -->
+    <div class="admin-page" id="page-customers">
+      <div class="admin-header">
+        <div><h1 class="admin-title">CUSTOMERS</h1><p class="admin-subtitle">Your community</p></div>
+      </div>
+      <div class="admin-panel">
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Name</th><th>Email</th><th>Orders</th><th>Total Spent</th><th>Joined</th></tr></thead>
+            <tbody>
+              <tr><td class="table-name">Tolu A.</td><td>tolu@email.com</td><td>3</td><td>₦45,000</td><td>Jan 2025</td></tr>
+              <tr><td class="table-name">Emeka O.</td><td>emeka@email.com</td><td>2</td><td>₦30,000</td><td>Feb 2025</td></tr>
+              <tr><td class="table-name">Amara K.</td><td>amara@email.com</td><td>1</td><td>₦18,000</td><td>Mar 2025</td></tr>
+              <tr><td class="table-name">Dare F.</td><td>dare@email.com</td><td>1</td><td>₦15,000</td><td>Mar 2025</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- UPLOAD NEW PRODUCT -->
+    <div class="admin-page" id="page-upload">
+      <div class="admin-header">
+        <div><h1 class="admin-title">NEW PRODUCT</h1><p class="admin-subtitle">Add to collection</p></div>
+      </div>
+      <div class="admin-panel">
+        <p class="admin-panel-title">Product Details</p>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Product Name</label>
+            <input type="text" placeholder="e.g. I Owe Myself More">
+          </div>
+          <div class="form-group">
+            <label>Collection</label>
+            <select>
+              <option>Vol. 1</option>
+              <option>Vol. 2</option>
+              <option>The Week</option>
+              <option>Special Edition</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Back Message (as it appears on shirt)</label>
+          <textarea rows="4" placeholder="I OWE&#10;MYSELF MORE"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Price (₦)</label>
+            <input type="number" placeholder="15000">
+          </div>
+          <div class="form-group">
+            <label>Edition</label>
+            <select>
+              <option>Standard</option>
+              <option>Introvert</option>
+              <option>General</option>
+              <option>Limited</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Available Colourways</label>
+          <div class="checkbox-group">
+            <label class="checkbox-item"><input type="checkbox" checked> <span>Void (Black)</span></label>
+            <label class="checkbox-item"><input type="checkbox" checked> <span>Fog (Off-White)</span></label>
+            <label class="checkbox-item"><input type="checkbox"> <span>Ash (Charcoal)</span></label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Available Sizes</label>
+          <div class="checkbox-group">
+            <label class="checkbox-item"><input type="checkbox"> <span>XS</span></label>
+            <label class="checkbox-item"><input type="checkbox" checked> <span>S</span></label>
+            <label class="checkbox-item"><input type="checkbox" checked> <span>M</span></label>
+            <label class="checkbox-item"><input type="checkbox" checked> <span>L</span></label>
+            <label class="checkbox-item"><input type="checkbox" checked> <span>XL</span></label>
+            <label class="checkbox-item"><input type="checkbox"> <span>2XL</span></label>
+          </div>
+        </div>
+      </div>
+      <div class="admin-panel">
+        <p class="admin-panel-title">Product Images</p>
+        <div class="upload-zone" onclick="document.getElementById('imgUpload').click()">
+          <div class="upload-icon">↑</div>
+          <p class="upload-text">Click to upload product images</p>
+          <p class="upload-sub">PNG or JPG · 300 DPI · Transparent background for print files</p>
+          <input type="file" id="imgUpload" style="display:none" multiple accept="image/*">
+        </div>
+      </div>
+      <div class="admin-panel">
+        <p class="admin-panel-title">The Story (shown on product page)</p>
+        <div class="form-group">
+          <textarea rows="4" placeholder="Write the story behind this piece — why it was made, who it speaks to, what it means to wear it..."></textarea>
+        </div>
+      </div>
+      <div style="display:flex;gap:1rem">
+        <button class="btn btn-primary" onclick="saveProduct()">Publish Product</button>
+        <button class="btn btn-outline" onclick="showToast('Saved as draft')">Save Draft</button>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="admin-page" id="page-settings">
+      <div class="admin-header">
+        <div><h1 class="admin-title">SETTINGS</h1></div>
+      </div>
+      <div class="admin-panel">
+        <p class="admin-panel-title">Store Settings</p>
+        <div class="form-group"><label>Store Name</label><input type="text" value="Ghostwear"></div>
+        <div class="form-group"><label>Store Email</label><input type="email" value="hello@ghostwear.com"></div>
+        <div class="form-group"><label>Currency</label><select><option>NGN — Nigerian Naira (₦)</option><option>USD — US Dollar ($)</option></select></div>
+        <div class="form-group"><label>Free Shipping Threshold (₦)</label><input type="number" value="30000"></div>
+        <button class="btn btn-primary" onclick="showToast('Settings saved')">Save Settings</button>
+      </div>
+      <div class="admin-panel">
+        <p class="admin-panel-title">Payment — Paystack</p>
+        <div class="form-group"><label>Paystack Public Key</label><input type="text" placeholder="pk_live_..."></div>
+        <div class="form-group"><label>Paystack Secret Key</label><input type="password" placeholder="sk_live_..."></div>
+        <p style="font-size:11px;color:var(--mute);margin-bottom:1.5rem">Phase 2 — backend connection required for live payments.</p>
+        <button class="btn btn-outline" onclick="showToast('Paystack keys saved (Phase 2 connection pending)')">Save Keys</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast"></div>
+<script src="../js/core.js"></script>
+<script>
+function showPage(id, navItem) {
+  document.querySelectorAll('.admin-page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.admin-nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (navItem) navItem.classList.add('active');
+  if (id === 'products') renderProductsTable();
+  if (id === 'inventory') renderInventory();
+}
+
+function renderProductsTable() {
+  const tbody = document.getElementById('productsTableBody');
+  tbody.innerHTML = GWProducts.map(p => `
+    <tr>
+      <td class="table-name">${p.name}</td>
+      <td>${p.collection}</td>
+      <td>₦${p.price.toLocaleString()}</td>
+      <td>${Math.floor(Math.random() * 20) + 5}</td>
+      <td>Void · Fog</td>
+      <td>
+        <button class="action-btn" style="margin-right:0.5rem">Edit</button>
+        <button class="action-btn">Archive</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderInventory() {
+  const tbody = document.getElementById('inventoryBody');
+  tbody.innerHTML = GWProducts.slice(0,6).map(p => {
+    const stock = [2,8,12,10,6,3];
+    const total = stock.reduce((a,b)=>a+b,0);
+    return `<tr>
+      <td class="table-name">${p.name}</td>
+      ${stock.map(s=>`<td><input type="number" value="${s}" style="width:50px;padding:0.25rem 0.5rem;font-size:11px"></td>`).join('')}
+      <td><strong style="color:var(--fog)">${total}</strong></td>
+    </tr>`;
+  }).join('');
+}
+
+function updateStatus(btn) {
+  const text = btn.textContent;
+  if (text === 'Mark Shipped') {
+    btn.closest('tr').querySelector('.status-pill').className = 'status-pill status-shipped';
+    btn.closest('tr').querySelector('.status-pill').textContent = 'Shipped';
+    btn.textContent = 'Mark Delivered';
+  } else {
+    btn.closest('tr').querySelector('.status-pill').className = 'status-pill status-delivered';
+    btn.closest('tr').querySelector('.status-pill').textContent = 'Delivered';
+    btn.textContent = 'View';
+  }
+  showToast('Order status updated');
+}
+
+function saveProduct() {
+  showToast('Product published successfully');
+  setTimeout(() => showPage('products', null), 1500);
+}
+
+// Security check — admin only
+window.addEventListener('load', () => {
+  const user = GWAuth.getUser();
+  if (!user || user.role !== 'admin') {
+    document.body.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column;gap:1.5rem">
+        <p style="font-family:'Syncopate',sans-serif;font-size:11px;letter-spacing:0.2em;color:#4a4a4a">ACCESS DENIED</p>
+        <a href="account.html" style="font-size:10px;letter-spacing:0.2em;color:#666;text-decoration:none">← Sign In</a>
+      </div>`;
+  }
+});
+</script>
+</body>
+</html>

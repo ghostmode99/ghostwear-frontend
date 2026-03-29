@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Account — GHOSTWEAR</title>
+<link rel="stylesheet" href="../css/base.css">
+<style>
+.account-layout {
+  max-width: 500px; margin: 0 auto;
+  padding: 2rem 4rem 6rem;
+}
+.auth-tabs {
+  display: flex; margin-bottom: 3rem;
+  border-bottom: 0.5px solid var(--border);
+}
+.auth-tab {
+  padding: 1rem 0; margin-right: 3rem;
+  font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--mute); cursor: none; background: none; border: none;
+  border-bottom: 1px solid transparent; margin-bottom: -1px;
+  transition: all 0.3s;
+}
+.auth-tab.active { color: var(--fog); border-bottom-color: var(--fog); }
+
+.auth-form { display: none; }
+.auth-form.active { display: block; }
+
+.auth-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 32px; font-weight: 300; font-style: italic;
+  color: var(--fog); margin-bottom: 0.5rem;
+}
+.auth-sub {
+  font-size: 12px; color: var(--mute2); letter-spacing: 0.05em;
+  margin-bottom: 2.5rem; line-height: 1.8;
+}
+.auth-error {
+  background: rgba(107,58,58,0.2);
+  border: 0.5px solid rgba(107,58,58,0.5);
+  padding: 0.75rem 1rem; margin-bottom: 1.5rem;
+  font-size: 11px; color: #e8a0a0; letter-spacing: 0.05em;
+  display: none;
+}
+.auth-divider {
+  text-align: center; margin: 2rem 0;
+  font-size: 9px; letter-spacing: 0.3em; color: var(--mute);
+  position: relative;
+}
+.auth-divider::before, .auth-divider::after {
+  content: ''; position: absolute; top: 50%;
+  width: 42%; height: 0.5px; background: var(--border);
+}
+.auth-divider::before { left: 0; }
+.auth-divider::after { right: 0; }
+
+/* PROFILE */
+.profile-layout {
+  max-width: 900px; margin: 0 auto;
+  padding: 2rem 4rem 6rem;
+  display: grid; grid-template-columns: 220px 1fr;
+  gap: 4rem;
+}
+.profile-sidebar {}
+.profile-nav { list-style: none; }
+.profile-nav li { margin-bottom: 0.25rem; }
+.profile-nav a {
+  display: block; padding: 0.75rem 0;
+  font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase;
+  color: var(--mute2); text-decoration: none;
+  border-bottom: 0.5px solid var(--border); transition: color 0.3s;
+}
+.profile-nav a:hover, .profile-nav a.active { color: var(--fog); }
+.profile-user {
+  margin-bottom: 2.5rem; padding-bottom: 2rem;
+  border-bottom: 0.5px solid var(--border);
+}
+.profile-avatar {
+  width: 48px; height: 48px; border-radius: 50%;
+  background: var(--ash); display: flex; align-items: center; justify-content: center;
+  font-family: 'Syncopate', sans-serif; font-size: 14px; font-weight: 700;
+  color: var(--fog); margin-bottom: 1rem;
+}
+.profile-name { font-size: 14px; color: var(--fog); letter-spacing: 0.08em; }
+.profile-email { font-size: 11px; color: var(--mute2); margin-top: 0.25rem; }
+
+.profile-section {}
+.profile-section-title {
+  font-family: 'Syncopate', sans-serif;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.15em;
+  color: var(--fog); margin-bottom: 2rem;
+  padding-bottom: 1rem; border-bottom: 0.5px solid var(--border);
+}
+.order-card {
+  background: var(--shadow); padding: 1.5rem 2rem;
+  margin-bottom: 1rem; border: 0.5px solid var(--border);
+  transition: border-color 0.3s;
+}
+.order-card:hover { border-color: var(--border-hover); }
+.order-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 1rem;
+}
+.order-id { font-size: 11px; letter-spacing: 0.15em; color: var(--ghost); }
+.order-date { font-size: 10px; color: var(--mute); }
+.order-status {
+  font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase;
+  padding: 0.3rem 0.75rem; background: rgba(58,107,74,0.2);
+  color: #8ae0a0; border: 0.5px solid rgba(58,107,74,0.4);
+}
+.order-items { font-size: 12px; color: var(--ghost); margin-bottom: 0.5rem; }
+.order-total { font-size: 14px; color: var(--fog); font-family: 'Cormorant Garamond', serif; }
+.no-orders {
+  padding: 4rem 0; text-align: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px; font-style: italic; color: var(--ghost);
+}
+
+@media (max-width: 768px) {
+  .account-layout { padding: 2rem 1.5rem 4rem; }
+  .profile-layout { grid-template-columns: 1fr; gap: 2rem; padding: 2rem 1.5rem 4rem; }
+}
+</style>
+</head>
+<body>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav>
+  <a href="../index.html" class="nav-logo">GHOSTWEAR</a>
+  <ul class="nav-center">
+    <li><a href="shop.html">Shop</a></li>
+    <li><a href="collections.html">Collections</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+  <div class="nav-right">
+    <a href="cart.html" class="nav-icon">
+      Cart <span class="cart-count" style="display:none">0</span>
+    </a>
+  </div>
+</nav>
+
+<!-- AUTH SECTION (shown when not logged in) -->
+<div id="authSection" style="display:none">
+  <div class="page-header">
+    <p class="section-label">Welcome Back</p>
+    <h1 class="section-title">ACCOUNT</h1>
+  </div>
+  <div class="account-layout">
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login', this)">Sign In</button>
+      <button class="auth-tab" onclick="switchTab('register', this)">Create Account</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="auth-form active" id="loginForm">
+      <h2 class="auth-title">Welcome back.</h2>
+      <p class="auth-sub">Sign in to your Ghostwear account to view orders and manage your profile.</p>
+      <div class="auth-error" id="loginError"></div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="loginEmail" placeholder="your@email.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="Your password">
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="handleLogin()">Sign In</button>
+      <p style="margin-top:1.5rem;font-size:11px;color:var(--mute);text-align:center">
+        <a href="#" style="color:var(--mute2);text-decoration:none">Forgot your password?</a>
+      </p>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="auth-form" id="registerForm">
+      <h2 class="auth-title">Join the silence.</h2>
+      <p class="auth-sub">Create your Ghostwear account. No noise, just your order history and early access to drops.</p>
+      <div class="auth-error" id="registerError"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name</label>
+          <input type="text" id="regFirst" placeholder="First">
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input type="text" id="regLast" placeholder="Last">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="regEmail" placeholder="your@email.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="regPassword" placeholder="Min. 8 characters">
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="handleRegister()">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE SECTION (shown when logged in) -->
+<div id="profileSection" style="display:none">
+  <div class="page-header">
+    <p class="section-label">Your Space</p>
+    <h1 class="section-title">PROFILE</h1>
+  </div>
+  <div class="profile-layout">
+    <div class="profile-sidebar">
+      <div class="profile-user">
+        <div class="profile-avatar" id="profileAvatar">GW</div>
+        <p class="profile-name" id="profileName">—</p>
+        <p class="profile-email" id="profileEmail">—</p>
+      </div>
+      <ul class="profile-nav">
+        <li><a href="#" class="active" onclick="showTab('orders')">Orders</a></li>
+        <li><a href="#" onclick="showTab('details')">Personal Details</a></li>
+        <li><a href="#" onclick="showTab('addresses')">Addresses</a></li>
+        <li><a href="#" onclick="GWAuth.logout()" style="color:var(--danger,#6b3a3a)">Sign Out</a></li>
+      </ul>
+    </div>
+    <div class="profile-section">
+      <!-- ORDERS TAB -->
+      <div id="tab-orders">
+        <p class="profile-section-title">YOUR ORDERS</p>
+        <div id="ordersList"></div>
+      </div>
+      <!-- DETAILS TAB -->
+      <div id="tab-details" style="display:none">
+        <p class="profile-section-title">PERSONAL DETAILS</p>
+        <div class="form-row">
+          <div class="form-group"><label>First Name</label><input type="text" id="editFirst"></div>
+          <div class="form-group"><label>Last Name</label><input type="text" id="editLast"></div>
+        </div>
+        <div class="form-group"><label>Email</label><input type="email" id="editEmail"></div>
+        <div class="form-group"><label>Phone</label><input type="tel" id="editPhone" placeholder="+234..."></div>
+        <button class="btn btn-primary" onclick="saveDetails()">Save Changes</button>
+      </div>
+      <!-- ADDRESSES TAB -->
+      <div id="tab-addresses" style="display:none">
+        <p class="profile-section-title">DELIVERY ADDRESSES</p>
+        <div class="form-group"><label>Street Address</label><input type="text" id="addrStreet"></div>
+        <div class="form-row">
+          <div class="form-group"><label>City</label><input type="text" id="addrCity"></div>
+          <div class="form-group"><label>State</label><input type="text" id="addrState"></div>
+        </div>
+        <div class="form-group"><label>Country</label><input type="text" value="Nigeria" id="addrCountry"></div>
+        <button class="btn btn-primary" onclick="saveAddress()">Save Address</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast"></div>
+<script src="../js/core.js"></script>
+<script>
+// Demo orders
+const demoOrders = [
+  { id: '#GW-0001', date: 'March 2025', items: 'I Owe Myself More (Void, M)', total: 15000, status: 'Delivered' },
+  { id: '#GW-0002', date: 'April 2025', items: 'Quiet Is Not Weak. (Fog, L) × 2', total: 30000, status: 'Processing' },
+];
+
+function init() {
+  const user = GWAuth.getUser();
+  if (user) {
+    document.getElementById('authSection').style.display = 'none';
+    document.getElementById('profileSection').style.display = 'block';
+    document.getElementById('profileName').textContent = user.name;
+    document.getElementById('profileEmail').textContent = user.email;
+    document.getElementById('profileAvatar').textContent = user.name.charAt(0).toUpperCase();
+    document.getElementById('editFirst').value = user.name.split(' ')[0] || '';
+    document.getElementById('editLast').value = user.name.split(' ')[1] || '';
+    document.getElementById('editEmail').value = user.email;
+    renderOrders();
+  } else {
+    document.getElementById('authSection').style.display = 'block';
+    document.getElementById('profileSection').style.display = 'none';
+  }
+}
+
+function renderOrders() {
+  const list = document.getElementById('ordersList');
+  if (demoOrders.length === 0) {
+    list.innerHTML = '<p class="no-orders">No orders yet. The silence is yours.</p>';
+    return;
+  }
+  list.innerHTML = demoOrders.map(o => `
+    <div class="order-card">
+      <div class="order-header">
+        <span class="order-id">${o.id}</span>
+        <span class="order-status">${o.status}</span>
+      </div>
+      <p class="order-items">${o.items}</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.75rem">
+        <span class="order-date">${o.date}</span>
+        <span class="order-total">₦${o.total.toLocaleString()}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(tab + 'Form').classList.add('active');
+}
+
+function showTab(tab) {
+  document.querySelectorAll('[id^="tab-"]').forEach(t => t.style.display = 'none');
+  document.getElementById('tab-' + tab).style.display = 'block';
+  document.querySelectorAll('.profile-nav a').forEach(a => a.classList.remove('active'));
+}
+
+function handleLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const err = document.getElementById('loginError');
+  if (!email || !password) { err.style.display='block'; err.textContent='Please fill in all fields.'; return; }
+  // Phase 2: API call here
+  // For now: demo login
+  if (email === 'admin@ghostwear.com' && password === 'ghost2025') {
+    GWAuth.login({ name: 'ghostmode', email, role: 'admin' });
+  } else {
+    GWAuth.login({ name: email.split('@')[0], email, role: 'customer' });
+  }
+  showToast('Welcome back.');
+  setTimeout(() => init(), 500);
+}
+
+function handleRegister() {
+  const first = document.getElementById('regFirst').value.trim();
+  const last = document.getElementById('regLast').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const password = document.getElementById('regPassword').value;
+  const err = document.getElementById('registerError');
+  if (!first || !email || !password) { err.style.display='block'; err.textContent='Please fill in all required fields.'; return; }
+  if (password.length < 8) { err.style.display='block'; err.textContent='Password must be at least 8 characters.'; return; }
+  // Phase 2: API call here
+  GWAuth.login({ name: `${first} ${last}`.trim(), email, role: 'customer' });
+  showToast('Account created. Welcome to Ghostwear.');
+  setTimeout(() => init(), 500);
+}
+
+function saveDetails() { showToast('Details saved.'); }
+function saveAddress() { showToast('Address saved.'); }
+
+init();
+</script>
+</body>
+</html>

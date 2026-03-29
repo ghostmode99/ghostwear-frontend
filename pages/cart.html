@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cart — GHOSTWEAR</title>
+<link rel="stylesheet" href="../css/base.css">
+<style>
+.cart-layout {
+  display: grid; grid-template-columns: 1fr 380px;
+  gap: 2px; padding: 0 4rem 6rem; max-width: 1200px; margin: 0 auto;
+}
+.cart-items { padding-top: 2rem; }
+.cart-item {
+  display: grid; grid-template-columns: 100px 1fr auto;
+  gap: 2rem; padding: 2rem 0;
+  border-bottom: 0.5px solid var(--border);
+  align-items: center;
+}
+.cart-item-visual {
+  background: var(--shadow);
+  aspect-ratio: 3/4;
+  display: flex; align-items: center; justify-content: center;
+}
+.cart-item-gw {
+  font-family: 'Syncopate', sans-serif;
+  font-size: 14px; font-weight: 700;
+  color: var(--fog); opacity: 0.2; letter-spacing: 0.1em;
+}
+.cart-item-info { display: flex; flex-direction: column; gap: 0.5rem; }
+.cart-item-name {
+  font-size: 13px; letter-spacing: 0.1em; color: var(--fog);
+  font-weight: 300; text-transform: uppercase;
+}
+.cart-item-meta {
+  font-size: 10px; letter-spacing: 0.15em; color: var(--mute);
+  text-transform: uppercase;
+}
+.cart-item-price {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px; color: var(--ghost);
+}
+.cart-item-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 1rem; }
+.qty-control {
+  display: flex; align-items: center; gap: 0.75rem;
+  border: 0.5px solid var(--border);
+}
+.qty-btn {
+  width: 32px; height: 32px; background: transparent;
+  color: var(--ghost); border: none; cursor: none;
+  font-size: 16px; display: flex; align-items: center; justify-content: center;
+  transition: color 0.3s;
+}
+.qty-btn:hover { color: var(--fog); }
+.qty-num {
+  font-size: 12px; color: var(--fog); min-width: 20px; text-align: center;
+}
+.remove-btn {
+  font-size: 9px; letter-spacing: 0.2em; color: var(--mute);
+  text-transform: uppercase; cursor: none; background: none; border: none;
+  transition: color 0.3s;
+}
+.remove-btn:hover { color: var(--ghost); }
+.cart-empty {
+  padding: 6rem 0; text-align: center;
+}
+.cart-empty-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 36px; font-style: italic; color: var(--ghost);
+  margin-bottom: 1rem;
+}
+.cart-empty p { font-size: 13px; color: var(--mute); margin-bottom: 2rem; }
+
+.cart-summary {
+  background: var(--shadow);
+  padding: 3rem 2.5rem;
+  position: sticky; top: 100px;
+  align-self: start; margin-top: 2rem;
+  border: 0.5px solid var(--border);
+}
+.summary-title {
+  font-size: 10px; letter-spacing: 0.35em; color: var(--mute);
+  text-transform: uppercase; margin-bottom: 2rem;
+}
+.summary-line {
+  display: flex; justify-content: space-between;
+  align-items: center; padding: 0.75rem 0;
+  border-bottom: 0.5px solid var(--border);
+  font-size: 12px; letter-spacing: 0.08em; color: var(--ghost);
+}
+.summary-line.total {
+  font-size: 16px; color: var(--fog);
+  font-family: 'Cormorant Garamond', serif;
+  border-bottom: none; padding-top: 1.5rem; margin-top: 0.5rem;
+}
+.checkout-btn {
+  width: 100%; margin-top: 2rem; padding: 1.25rem;
+  background: var(--fog); color: var(--void);
+  font-family: 'Jost', sans-serif;
+  font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
+  border: none; cursor: none; transition: background 0.3s;
+}
+.checkout-btn:hover { background: var(--ghost); }
+.summary-note {
+  margin-top: 1.5rem; font-size: 10px; letter-spacing: 0.1em;
+  color: var(--mute); text-align: center; line-height: 1.8;
+}
+.paystack-note {
+  display: flex; align-items: center; justify-content: center;
+  gap: 0.5rem; margin-top: 1rem;
+  font-size: 9px; letter-spacing: 0.15em; color: var(--mute);
+}
+.continue-shopping {
+  display: inline-block; margin-top: 1.5rem;
+  font-size: 9px; letter-spacing: 0.25em; color: var(--mute);
+  text-decoration: none; text-transform: uppercase;
+  transition: color 0.3s;
+}
+.continue-shopping:hover { color: var(--ghost); }
+@media (max-width: 768px) {
+  .cart-layout { grid-template-columns: 1fr; padding: 0 1.5rem 4rem; }
+  .cart-item { grid-template-columns: 80px 1fr; }
+  .cart-item-actions { flex-direction: row; align-items: center; grid-column: 1/-1; }
+}
+</style>
+</head>
+<body>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav>
+  <a href="../index.html" class="nav-logo">GHOSTWEAR</a>
+  <ul class="nav-center">
+    <li><a href="shop.html">Shop</a></li>
+    <li><a href="collections.html">Collections</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="the-week.html">The Week</a></li>
+  </ul>
+  <div class="nav-right">
+    <a href="account.html" class="nav-icon">Account</a>
+    <a href="cart.html" class="nav-icon active">
+      Cart <span class="cart-count" style="display:none">0</span>
+    </a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <p class="section-label">Your Selection</p>
+  <h1 class="section-title">CART</h1>
+</div>
+
+<div class="cart-layout">
+  <div class="cart-items" id="cartItems"></div>
+
+  <div class="cart-summary">
+    <p class="summary-title">Order Summary</p>
+    <div id="summaryLines"></div>
+    <div class="summary-line total">
+      <span>Total</span>
+      <span id="cartTotal">₦0</span>
+    </div>
+    <button class="checkout-btn" onclick="proceedToCheckout()">Proceed to Checkout</button>
+    <div class="paystack-note">
+      Secured by Paystack · Cards · Bank Transfer · USSD
+    </div>
+    <p class="summary-note">Free delivery within Lagos on orders above ₦30,000</p>
+    <a href="shop.html" class="continue-shopping">← Continue Shopping</a>
+  </div>
+</div>
+
+<div class="toast"></div>
+<script src="../js/core.js"></script>
+<script>
+function renderCart() {
+  const cart = GWCart.get();
+  const container = document.getElementById('cartItems');
+  const summaryLines = document.getElementById('summaryLines');
+  const total = document.getElementById('cartTotal');
+
+  if (cart.length === 0) {
+    container.innerHTML = `
+      <div class="cart-empty">
+        <p class="cart-empty-title">Your cart is empty.</p>
+        <p>The quiet ones always choose with intention.</p>
+        <a href="shop.html" class="btn btn-outline">Explore the Collection</a>
+      </div>`;
+    summaryLines.innerHTML = '';
+    total.textContent = '₦0';
+    return;
+  }
+
+  container.innerHTML = cart.map(item => `
+    <div class="cart-item" id="item-${item.key}">
+      <div class="cart-item-visual">
+        <div class="cart-item-gw">GW</div>
+      </div>
+      <div class="cart-item-info">
+        <p class="cart-item-name">${item.name}</p>
+        <p class="cart-item-meta">${item.colour} · Size ${item.size}</p>
+        <p class="cart-item-price">₦${item.price.toLocaleString()}</p>
+      </div>
+      <div class="cart-item-actions">
+        <div class="qty-control">
+          <button class="qty-btn" onclick="changeQty('${item.key}', ${item.qty - 1})">−</button>
+          <span class="qty-num">${item.qty}</span>
+          <button class="qty-btn" onclick="changeQty('${item.key}', ${item.qty + 1})">+</button>
+        </div>
+        <button class="remove-btn" onclick="removeItem('${item.key}')">Remove</button>
+      </div>
+    </div>
+  `).join('');
+
+  summaryLines.innerHTML = cart.map(item => `
+    <div class="summary-line">
+      <span>${item.name} ×${item.qty}</span>
+      <span>₦${(item.price * item.qty).toLocaleString()}</span>
+    </div>
+  `).join('');
+
+  total.textContent = `₦${GWCart.total().toLocaleString()}`;
+}
+
+function changeQty(key, qty) {
+  if (qty < 1) { removeItem(key); return; }
+  GWCart.updateQty(key, qty);
+  renderCart();
+}
+
+function removeItem(key) {
+  GWCart.remove(key);
+  renderCart();
+  showToast('Item removed');
+}
+
+function proceedToCheckout() {
+  const user = GWAuth.getUser();
+  if (!user) {
+    showToast('Please sign in to checkout');
+    setTimeout(() => window.location.href = 'account.html?redirect=checkout', 1500);
+    return;
+  }
+  window.location.href = 'checkout.html';
+}
+
+renderCart();
+</script>
+</body>
+</html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shop — GHOSTWEAR</title>
+<link rel="stylesheet" href="../css/base.css">
+<style>
+.shop-filters {
+  padding: 2rem 4rem;
+  display: flex; align-items: center; gap: 1rem;
+  border-bottom: 0.5px solid var(--border);
+  flex-wrap: wrap;
+}
+.filter-btn {
+  padding: 0.5rem 1.25rem;
+  font-family: 'Jost', sans-serif;
+  font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase;
+  color: var(--mute2); background: transparent;
+  border: 0.5px solid var(--border); cursor: none;
+  transition: all 0.3s;
+}
+.filter-btn:hover, .filter-btn.active {
+  color: var(--fog); border-color: rgba(242,240,236,0.3);
+  background: var(--shadow);
+}
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px; padding: 2px;
+}
+.product-card {
+  background: var(--shadow);
+  cursor: none; position: relative;
+  transition: background 0.4s;
+}
+.product-card:hover { background: var(--ash); }
+.product-visual {
+  aspect-ratio: 3/4;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 3rem 2rem; position: relative;
+  overflow: hidden;
+}
+.shirt-preview {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 1rem;
+  transition: transform 0.5s;
+}
+.product-card:hover .shirt-preview { transform: translateY(-8px); }
+.shirt-gw {
+  font-family: 'Syncopate', sans-serif;
+  font-size: 20px; font-weight: 700;
+  color: var(--fog); letter-spacing: 0.1em; opacity: 0.2;
+  transition: opacity 0.4s;
+}
+.product-card:hover .shirt-gw { opacity: 0.5; }
+.shirt-phrase {
+  font-family: 'Jost', sans-serif;
+  font-size: 8px; letter-spacing: 0.22em;
+  color: rgba(242,240,236,0.2); text-align: center;
+  line-height: 1.9; text-transform: uppercase;
+  white-space: pre-line; transition: color 0.4s;
+}
+.product-card:hover .shirt-phrase { color: rgba(242,240,236,0.5); }
+.product-tag {
+  position: absolute; top: 1.25rem; left: 1.25rem;
+  font-size: 8px; letter-spacing: 0.2em; color: var(--mute);
+  text-transform: uppercase; background: var(--void);
+  padding: 0.25rem 0.6rem; border: 0.5px solid var(--border);
+}
+.quick-add {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: var(--fog); color: var(--void);
+  padding: 1rem; text-align: center;
+  font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase;
+  transform: translateY(100%); transition: transform 0.3s;
+  cursor: none;
+}
+.product-card:hover .quick-add { transform: translateY(0); }
+.product-info {
+  padding: 1.25rem 1.5rem 1.75rem;
+  border-top: 0.5px solid var(--border);
+}
+.product-name {
+  font-size: 12px; font-weight: 300;
+  letter-spacing: 0.12em; color: var(--fog);
+  text-transform: uppercase; margin-bottom: 0.5rem;
+}
+.product-meta {
+  display: flex; justify-content: space-between; align-items: center;
+}
+.product-collection {
+  font-size: 9px; letter-spacing: 0.2em; color: var(--mute);
+}
+.product-price {
+  font-size: 12px; letter-spacing: 0.1em; color: var(--ghost);
+  font-family: 'Cormorant Garamond', serif;
+}
+.colour-dots { display: flex; gap: 5px; }
+.colour-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  border: 0.5px solid rgba(242,240,236,0.15);
+}
+@media (max-width: 768px) {
+  .shop-filters { padding: 1.5rem; }
+  .shop-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 480px) {
+  .shop-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav>
+  <a href="../index.html" class="nav-logo">GHOSTWEAR</a>
+  <ul class="nav-center">
+    <li><a href="shop.html" class="active">Shop</a></li>
+    <li><a href="collections.html">Collections</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="the-week.html">The Week</a></li>
+  </ul>
+  <div class="nav-right">
+    <a href="account.html" class="nav-icon auth-link">Account</a>
+    <a href="account.html" class="nav-icon user-link" style="display:none">Profile</a>
+    <a href="cart.html" class="nav-icon">
+      Cart
+      <span class="cart-count" style="display:none">0</span>
+    </a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <p class="section-label">Ghost Mode — All Collections</p>
+  <h1 class="section-title">SHOP</h1>
+</div>
+
+<div class="shop-filters">
+  <button class="filter-btn active" onclick="filterProducts('all', this)">All</button>
+  <button class="filter-btn" onclick="filterProducts('Vol. 1', this)">Vol. 1</button>
+  <button class="filter-btn" onclick="filterProducts('Vol. 2', this)">Vol. 2</button>
+  <button class="filter-btn" onclick="filterProducts('The Week', this)">The Week</button>
+</div>
+
+<div class="shop-grid" id="shopGrid"></div>
+
+<footer>
+  <div class="footer-col">
+    <h4>GHOSTWEAR</h4>
+    <ul>
+      <li><a href="about.html">About</a></li>
+      <li><a href="collections.html">Collections</a></li>
+      <li><a href="shop.html">Shop</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>SUPPORT</h4>
+    <ul>
+      <li><a href="#">Sizing Guide</a></li>
+      <li><a href="#">Shipping & Returns</a></li>
+      <li><a href="#">Contact</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>FOLLOW</h4>
+    <ul>
+      <li><a href="#">Instagram</a></li>
+      <li><a href="#">TikTok</a></li>
+      <li><a href="#">X / Twitter</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-bottom">
+  <p>© 2025 Ghostwear. All rights reserved.</p>
+  <p>Move In Silence.</p>
+</div>
+
+<div class="toast"></div>
+<script src="../js/core.js"></script>
+<script>
+function renderProducts(filter = 'all') {
+  const grid = document.getElementById('shopGrid');
+  const products = filter === 'all'
+    ? GWProducts
+    : GWProducts.filter(p => p.collection === filter);
+
+  grid.innerHTML = products.map(p => `
+    <div class="product-card" data-id="${p.id}">
+      <div class="product-visual">
+        <span class="product-tag">${p.collection}</span>
+        <div class="shirt-preview">
+          <div class="shirt-gw">GW</div>
+          <div class="shirt-phrase">${p.phrase}</div>
+        </div>
+        <div class="quick-add" onclick="quickAdd('${p.id}')">Add to Cart →</div>
+      </div>
+      <div class="product-info">
+        <p class="product-name">${p.name}</p>
+        <div class="product-meta">
+          <span class="product-collection">${p.collection}</span>
+          <div class="colour-dots">
+            <div class="colour-dot" style="background:#0a0a0a" title="Void"></div>
+            <div class="colour-dot" style="background:#f2f0ec" title="Fog"></div>
+          </div>
+        </div>
+        <p class="product-price" style="margin-top:0.5rem">₦${p.price.toLocaleString()}</p>
+      </div>
+    </div>
+  `).join('');
+
+  grid.querySelectorAll('.product-card').forEach(card => {
+    card.addEventListener('click', (e) => {
+      if (!e.target.classList.contains('quick-add')) {
+        const id = card.dataset.id;
+        window.location.href = `product.html?id=${id}`;
+      }
+    });
+  });
+}
+
+function filterProducts(collection, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderProducts(collection);
+}
+
+function quickAdd(id) {
+  const product = GWProducts.find(p => p.id === id);
+  if (product) {
+    GWCart.add({ ...product, size: 'M', colour: 'Void' });
+  }
+}
+
+renderProducts();
+</script>
+</body>
+</html>

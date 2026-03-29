@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product — GHOSTWEAR</title>
+<link rel="stylesheet" href="../css/base.css">
+<style>
+.product-page {
+  display: grid; grid-template-columns: 1fr 1fr;
+  min-height: 100vh; padding-top: 80px;
+}
+.product-gallery {
+  background: var(--shadow);
+  display: flex; align-items: center; justify-content: center;
+  position: sticky; top: 80px;
+  height: calc(100vh - 80px);
+  flex-direction: column; gap: 2rem;
+}
+.gallery-shirt {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 1.5rem;
+}
+.gallery-view-toggle {
+  display: flex; gap: 1rem;
+}
+.view-btn {
+  font-size: 9px; letter-spacing: 0.25em; color: var(--mute);
+  text-transform: uppercase; cursor: none;
+  padding: 0.5rem 1rem; border: 0.5px solid var(--border);
+  background: transparent; transition: all 0.3s;
+}
+.view-btn.active {
+  color: var(--fog); border-color: rgba(242,240,236,0.3);
+  background: var(--ash);
+}
+.gallery-gw {
+  font-family: 'Syncopate', sans-serif;
+  font-size: clamp(60px, 12vw, 100px); font-weight: 700;
+  letter-spacing: 0.08em; transition: color 0.4s;
+}
+.gallery-phrase {
+  font-family: 'Jost', sans-serif;
+  font-size: clamp(10px, 1.5vw, 13px); letter-spacing: 0.28em;
+  text-align: center; line-height: 2; text-transform: uppercase;
+  white-space: pre-line; transition: color 0.4s;
+}
+.gallery-rule {
+  width: 30px; height: 0.5px; background: var(--mute); margin: 0 auto;
+}
+.gallery-subtag {
+  font-size: 8px; letter-spacing: 0.2em; color: var(--mute); text-transform: uppercase;
+}
+.gallery-label {
+  font-size: 9px; letter-spacing: 0.3em; color: var(--mute);
+  text-transform: uppercase; position: absolute; bottom: 2rem;
+}
+
+.product-details {
+  padding: 5rem 4rem;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.product-breadcrumb {
+  font-size: 9px; letter-spacing: 0.25em; color: var(--mute);
+  text-transform: uppercase; margin-bottom: 2.5rem;
+}
+.product-breadcrumb a { color: var(--mute); text-decoration: none; }
+.product-breadcrumb a:hover { color: var(--ghost); }
+.product-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(28px, 4vw, 48px); font-weight: 300;
+  line-height: 1.3; color: var(--fog); margin-bottom: 0.75rem;
+}
+.product-collection-tag {
+  font-size: 9px; letter-spacing: 0.3em; color: var(--mute);
+  text-transform: uppercase; margin-bottom: 2rem;
+}
+.product-price-display {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px; color: var(--fog); margin-bottom: 3rem;
+  font-weight: 300; letter-spacing: 0.05em;
+}
+.option-label {
+  font-size: 9px; letter-spacing: 0.3em; color: var(--mute2);
+  text-transform: uppercase; margin-bottom: 1rem;
+  display: flex; justify-content: space-between;
+}
+.colour-opts { display: flex; gap: 0.75rem; margin-bottom: 2.5rem; }
+.colour-opt {
+  display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  cursor: none;
+}
+.colour-swatch {
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 0.5px solid var(--border);
+  transition: border-color 0.3s, transform 0.2s;
+}
+.colour-opt.selected .colour-swatch,
+.colour-swatch:hover {
+  border-color: rgba(242,240,236,0.5);
+  transform: scale(1.1);
+}
+.colour-opt-label {
+  font-size: 8px; letter-spacing: 0.15em; color: var(--mute);
+  text-transform: uppercase;
+}
+.size-opts { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
+.size-opt {
+  width: 52px; height: 52px;
+  display: flex; align-items: center; justify-content: center;
+  border: 0.5px solid var(--border);
+  font-size: 10px; letter-spacing: 0.1em; color: var(--mute2);
+  cursor: none; transition: all 0.3s; background: transparent;
+}
+.size-opt:hover { border-color: rgba(242,240,236,0.3); color: var(--fog); }
+.size-opt.selected {
+  background: var(--fog); color: var(--void); border-color: var(--fog);
+}
+.size-guide {
+  font-size: 9px; letter-spacing: 0.2em; color: var(--mute);
+  text-transform: uppercase; text-decoration: underline;
+  cursor: none;
+}
+.add-to-cart {
+  width: 100%; padding: 1.25rem;
+  background: var(--fog); color: var(--void);
+  font-family: 'Jost', sans-serif;
+  font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
+  border: none; cursor: none; margin-bottom: 1rem;
+  transition: background 0.3s;
+}
+.add-to-cart:hover { background: var(--ghost); }
+.product-story {
+  margin-top: 3rem; padding-top: 3rem;
+  border-top: 0.5px solid var(--border);
+}
+.story-label {
+  font-size: 9px; letter-spacing: 0.3em; color: var(--mute);
+  text-transform: uppercase; margin-bottom: 1rem;
+}
+.story-text {
+  font-size: 14px; line-height: 2; color: var(--ghost);
+}
+.product-specs {
+  margin-top: 2rem;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+}
+.spec-item { border-top: 0.5px solid var(--border); padding-top: 1rem; }
+.spec-key {
+  font-size: 9px; letter-spacing: 0.2em; color: var(--mute);
+  text-transform: uppercase; margin-bottom: 0.4rem;
+}
+.spec-val { font-size: 12px; color: var(--ghost); letter-spacing: 0.05em; }
+
+@media (max-width: 768px) {
+  .product-page { grid-template-columns: 1fr; }
+  .product-gallery { position: relative; height: 60vw; min-height: 300px; top: 0; }
+  .product-details { padding: 3rem 1.5rem; }
+}
+</style>
+</head>
+<body>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav>
+  <a href="../index.html" class="nav-logo">GHOSTWEAR</a>
+  <ul class="nav-center">
+    <li><a href="shop.html">Shop</a></li>
+    <li><a href="collections.html">Collections</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="the-week.html">The Week</a></li>
+  </ul>
+  <div class="nav-right">
+    <a href="account.html" class="nav-icon">Account</a>
+    <a href="cart.html" class="nav-icon">
+      Cart <span class="cart-count" style="display:none">0</span>
+    </a>
+  </div>
+</nav>
+
+<div class="product-page">
+  <div class="product-gallery" id="gallery">
+    <div class="gallery-view-toggle">
+      <button class="view-btn active" onclick="setView('front', this)">Front</button>
+      <button class="view-btn" onclick="setView('back', this)">Back</button>
+    </div>
+    <div class="gallery-shirt" id="galleryShirt">
+      <div class="gallery-gw" id="galleryGW">GW</div>
+    </div>
+    <div class="gallery-phrase-wrap" id="galleryPhraseWrap" style="display:none;text-align:center">
+      <div class="gallery-phrase" id="galleryPhrase"></div>
+      <div class="gallery-rule" style="margin-top:1rem"></div>
+      <div class="gallery-subtag">GHOSTWEAR — MOVE IN SILENCE</div>
+    </div>
+    <span class="gallery-label" id="galleryLabel">Front view</span>
+  </div>
+
+  <div class="product-details" id="productDetails">
+    <p class="product-breadcrumb">
+      <a href="shop.html">Shop</a> / <span id="breadCollection"></span> / <span id="breadName"></span>
+    </p>
+    <h1 class="product-title" id="productTitle">Loading...</h1>
+    <p class="product-collection-tag" id="productCollection"></p>
+    <p class="product-price-display" id="productPrice"></p>
+
+    <div>
+      <div class="option-label">Colourway</div>
+      <div class="colour-opts" id="colourOpts"></div>
+    </div>
+
+    <div>
+      <div class="option-label">
+        <span>Size</span>
+        <span class="size-guide">Size guide</span>
+      </div>
+      <div class="size-opts" id="sizeOpts"></div>
+    </div>
+
+    <button class="add-to-cart" onclick="addToCart()">Add to Cart</button>
+    <button class="btn btn-outline" style="width:100%" onclick="window.location.href='cart.html'">View Cart</button>
+
+    <div class="product-story">
+      <p class="story-label">The Story Behind This Piece</p>
+      <p class="story-text" id="productStory"></p>
+    </div>
+
+    <div class="product-specs">
+      <div class="spec-item"><p class="spec-key">Fabric</p><p class="spec-val">100% Combed Cotton</p></div>
+      <div class="spec-item"><p class="spec-key">Weight</p><p class="spec-val">180–220 GSM</p></div>
+      <div class="spec-item"><p class="spec-key">Fit</p><p class="spec-val">Oversized / Boxy</p></div>
+      <div class="spec-item"><p class="spec-key">Print</p><p class="spec-val">Screen Print</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast"></div>
+<script src="../js/core.js"></script>
+<script>
+const params = new URLSearchParams(window.location.search);
+const productId = params.get('id');
+const product = GWProducts.find(p => p.id === productId) || GWProducts[0];
+
+let selectedColour = product.colours[0];
+let selectedSize = null;
+let currentView = 'front';
+
+const stories = {
+  'vol1-01': 'For every moment you settled, every room you shrank yourself in, every time you put yourself last — this is the answer. Four words that hold a lifetime of self-reclamation.',
+  'vol1-02': 'A statement that needs no explanation. The person who wears this has stopped justifying their worth to anyone. Period included. Done.',
+  'vol1-03': 'The contradiction is the power. Unseen and unforgettable feel like opposites — but that tension is exactly what the quiet person lives. You felt them. You just can\'t explain why.',
+  'default': 'Every Ghostwear piece carries a truth the wearer has lived. This one belongs to those who move in silence but are impossible to ignore.'
+};
+
+function init() {
+  document.getElementById('productTitle').textContent = product.name;
+  document.getElementById('breadName').textContent = product.name;
+  document.getElementById('breadCollection').textContent = product.collection;
+  document.getElementById('productCollection').textContent = product.collection;
+  document.getElementById('productPrice').textContent = `₦${product.price.toLocaleString()}`;
+  document.getElementById('productStory').textContent = stories[product.id] || stories['default'];
+  document.getElementById('galleryPhrase').textContent = product.phrase;
+  document.title = `${product.name} — GHOSTWEAR`;
+  renderColours();
+  renderSizes();
+  updateGallery();
+}
+
+function renderColours() {
+  const container = document.getElementById('colourOpts');
+  container.innerHTML = product.colours.map(c => `
+    <div class="colour-opt ${c === selectedColour ? 'selected' : ''}" onclick="selectColour('${c}', this)">
+      <div class="colour-swatch" style="background:${c === 'Void' ? '#0a0a0a' : '#f2f0ec'}"></div>
+      <span class="colour-opt-label">${c}</span>
+    </div>
+  `).join('');
+}
+
+function renderSizes() {
+  const container = document.getElementById('sizeOpts');
+  container.innerHTML = product.sizes.map(s => `
+    <button class="size-opt ${s === selectedSize ? 'selected' : ''}" onclick="selectSize('${s}', this)">${s}</button>
+  `).join('');
+}
+
+function selectColour(colour, el) {
+  selectedColour = colour;
+  document.querySelectorAll('.colour-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  updateGallery();
+}
+
+function selectSize(size, el) {
+  selectedSize = size;
+  document.querySelectorAll('.size-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function setView(view, btn) {
+  currentView = view;
+  document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  updateGallery();
+}
+
+function updateGallery() {
+  const isVoid = selectedColour === 'Void';
+  const bg = isVoid ? '#111' : '#e8e6e2';
+  const ink = isVoid ? '#f2f0ec' : '#0a0a0a';
+  const gw = document.getElementById('galleryGW');
+  const phraseWrap = document.getElementById('galleryPhraseWrap');
+  const galleryShirt = document.getElementById('galleryShirt');
+  const label = document.getElementById('galleryLabel');
+  document.getElementById('gallery').style.background = bg;
+  gw.style.color = ink;
+  document.getElementById('galleryPhrase').style.color = ink;
+  if (currentView === 'front') {
+    galleryShirt.style.display = 'flex';
+    phraseWrap.style.display = 'none';
+    label.textContent = 'Front view — GW logo';
+  } else {
+    galleryShirt.style.display = 'none';
+    phraseWrap.style.display = 'block';
+    label.textContent = 'Back view — message';
+    document.getElementById('galleryPhrase').style.color = ink;
+    document.querySelector('.gallery-rule').style.background = isVoid ? '#4a4a4a' : '#888';
+    document.querySelector('.gallery-subtag').style.color = isVoid ? '#4a4a4a' : '#888';
+  }
+}
+
+function addToCart() {
+  if (!selectedSize) { showToast('Please select a size'); return; }
+  GWCart.add({ id: product.id, name: product.name, collection: product.collection, price: product.price, size: selectedSize, colour: selectedColour });
+}
+
+init();
+</script>
+</body>
+</html>
